@@ -28,7 +28,7 @@
       <h2>{{ review_managers[ReviewManager].dashboard_name }}</h2>
 
       {% if review_managers[ReviewManager].review_count != 0 %} 
-      {% set reviews = review_managers[ReviewManager].update_and_get_reviews() %} 
+      {% set reviews = review_managers[ReviewManager].get_reviews() %}
       {% for i in range(review_managers[ReviewManager].review_count) %}
 
       <div class="review">
