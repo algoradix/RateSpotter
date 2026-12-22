@@ -1,51 +1,71 @@
 # RateSpotter
 
-RateSpotter is a full-stack web app that allows registered users to have a snapshot of their restaurant reviews from 3 different platforms (Yelp, Google, and TripAdvisor), all in one place.
+RateSpotter is a full-stack web app that gives a restaurant's Owner a snapshot of its latest Reviews from three Platforms (Google, Yelp and Tripadvisor) in one place.
 
-It uses Flask as a web framework, MongoDB/Flask-login for user authentication and database, Docker for containerization, and Google cloud run for deployment to the server.
+It uses Flask as the web framework, MongoDB Atlas and Flask-Login for the database and authentication, and Docker for containerization, deployed on Fly.io.
 
-Link: https://ratespotter5-gp43efip5a-uc.a.run.app/
+**Live:** https://ratespotter.click — click **Try the demo** to sign in without registering (live Reviews for Boucherie Union Square).
+Fallback: https://ratespotter.fly.dev
 
+Built in 2024 and revived in December 2026 with minimal changes. See [docs/known-issues.md](docs/known-issues.md) for what's deliberately left as is, and [GLOSSARY.md](GLOSSARY.md) for the domain terms.
 
-## Installation
+## Local development
 
-1. Clone the repo:
+1. Clone and install:
    ```sh
-   git clone https://github.com/username/repository.git
+   git clone https://github.com/algoradix/RateSpotter.git
+   cd RateSpotter
 
-   # venv
    python3 -m venv venv
    source venv/bin/activate
+   pip install -r requirements-dev.txt
+   ```
 
-   # requirements
-   pip install -r requirments.txt
+2. Create a `.env` file (the deploy wizard writes it for you):
+   ```sh
+   # Flask
+   FLASK_SECRET_KEY=
 
-2. Enviorment variables
-    <br>
-    Create a .env file and store your enviorment variables
-    ```sh
-    # Flask
-    FLASK_SECRET_KEY=
+   # APIs
+   tripadv_api_k=
+   serp_api_k=
 
-    # API
-    tripadv_api_k=
-    serp_api_k=
+   # Database (MongoDB Atlas)
+   mongo_user=
+   mongo_pw=
+   mongo_host=          # e.g. ratespotter-cluster.abc123.mongodb.net
+   auth_db=auth_db
+   user_credentials=user_credentials
+   ```
 
-    # Database
-    mongo_pw=
-    mongo_user=
+3. Run it:
+   ```sh
+   python3 main.py      # http://localhost:8080
+   ```
 
-    auth_db=
-    user_credentials=
+4. Create the demo account (once per database; about 3 API calls):
+   ```sh
+   python -m scripts.seed_demo
+   ```
 
-3. Other setup
-    <br>
-    You will need to setup APIs, Google cloud, MongoDB, and Docker.
+## Tests
 
-## Local Deployment
+Smoke tests use an in-memory database and mocked Platforms, so they need no keys and spend no API quota:
 
-    python3 main.py
+```sh
+pytest
+```
 
-## DEMO
+## Deploy
 
-![Description of the GIF](https://github.com/aless-x-code/RateSpotter/blob/main/demo.gif)
+```sh
+scripts/deploy_wizard.sh
+```
+
+The wizard walks through every manual step: MongoDB Atlas (free M0), the SerpApi and Tripadvisor keys, Fly.io secrets and deploy, seeding the demo, the Porkbun domain and DNS, and removing the old Cloud Run service. It runs one always-on `shared-cpu-1x` 256 MB machine in `iad` (about $2/month).
+
+To redeploy after code changes: `fly deploy`.
+
+## Demo
+
+![RateSpotter demo](https://github.com/algoradix/RateSpotter/blob/main/demo.gif)
