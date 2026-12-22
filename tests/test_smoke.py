@@ -63,3 +63,12 @@ def test_newer_reviews_replace_stored_ones(client, fetchers):
 
     dates = sorted(r["post_date"] for r in stored("yelp"))
     assert len(dates) == 3 and dates[-1] == "2026-12-20"
+
+
+def test_www_redirects_to_canonical_host(client, monkeypatch):
+    import config
+    monkeypatch.setattr(config, "canonical_host", "ratespotter.click")
+    response = client.get("/login?x=1", base_url="https://www.ratespotter.click")
+    assert response.status_code == 301
+    assert response.headers["Location"] == "https://ratespotter.click/login?x=1"
+    assert client.get("/login", base_url="https://ratespotter.fly.dev").status_code == 200

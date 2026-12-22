@@ -1,0 +1,29 @@
+# Fly.io config. Deploy with: fly deploy
+# Secrets (API keys, Mongo credentials) are set with `fly secrets set`, never here.
+app = "ratespotter"
+primary_region = "iad"
+
+[env]
+  PORT = "8080"
+  DEMO_USERNAME = "demo"
+  CANONICAL_HOST = "ratespotter.click"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  # Always on: one machine keeps running, so there are no cold starts and the
+  # in-memory review cache survives between visits.
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "15s"
+    method = "GET"
+    path = "/"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"
