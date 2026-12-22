@@ -2,6 +2,7 @@ from flask import render_template, request, redirect, url_for, flash, Blueprint,
 from flask_login import login_user, login_required, logout_user, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
 import logging
+import os
 
 from auth import users_credentials, User, mongo_client
 from scripts.reviews import get_tripadvisor_id, get_google_id, get_yelp_id
@@ -11,6 +12,9 @@ from ReviewManager import ReviewManager
 ratespotter_blueprint = Blueprint("ratespotter_blueprint", __name__)
 
 logging.basicConfig(level=logging.ERROR)
+
+# The Demo Owner: a shared account any visitor can sign in as (created by scripts/seed_demo.py).
+DEMO_USERNAME = os.environ.get("DEMO_USERNAME", "demo")
 
 
 @ratespotter_blueprint.route("/")
@@ -128,6 +132,21 @@ def login():
 
     return render_template('login.html')
 
+@ratespotter_blueprint.route('/demo', methods=['POST'])
+def demo():
+    try:
+        if not users_credentials.find_one({'username': DEMO_USERNAME}):
+            flash('The demo is not available right now. Please try again later.', 'failure')
+            return redirect(url_for('ratespotter_blueprint.login'))
+
+        login_user(User(username=DEMO_USERNAME))
+        return redirect(url_for('ratespotter_blueprint.user_homepage'))
+    except Exception as e:
+        logging.error(f"An unexpected error occurred while signing in to the demo: {e}")
+        flash('An error occurred while processing your request. Please try again.', 'failure')
+        return redirect(url_for('ratespotter_blueprint.login'))
+
+
 cache = {}
 @ratespotter_blueprint.route('/user_homepage')
 @login_required
@@ -154,7 +173,8 @@ def user_homepage():
                             username=username, 
                             restaurant_name=restaurant_name,  
                             review_managers=review_managers,
-                            review_managers_len=len(review_managers)
+                            review_managers_len=len(review_managers),
+                            is_demo=(username == DEMO_USERNAME)
                             )
     except Exception as e:
             logging.error(f"An unexpected error occurred while loading user homepage: {e}")

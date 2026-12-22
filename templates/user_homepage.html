@@ -15,6 +15,9 @@
 
 {% block content %}
 <div class="container">
+  {% if is_demo %}
+  <div class="demo-banner">Demo account: live Reviews for {{ restaurant_name }} from Google, Yelp and Tripadvisor.</div>
+  {% endif %}
   <span class="subtitle">Hello, </span>  <span class="username">{{ username }} !</span>
   <br />
   <span class="subtitle">Restaurant: </span>  <span class="restaurant-name">{{restaurant_name}}</span>
@@ -28,7 +31,7 @@
       <h2>{{ review_managers[ReviewManager].dashboard_name }}</h2>
 
       {% if review_managers[ReviewManager].review_count != 0 %} 
-      {% set reviews = review_managers[ReviewManager].get_reviews() %}
+      {% set reviews = review_managers[ReviewManager].get_reviews() %} 
       {% for i in range(review_managers[ReviewManager].review_count) %}
 
       <div class="review">
