@@ -1,4 +1,5 @@
 import os
+from urllib.parse import quote_plus
 from dotenv import load_dotenv
 from flask_login import LoginManager, UserMixin
 from pymongo.mongo_client import MongoClient 
@@ -12,8 +13,9 @@ load_dotenv()
 
 mongo_pw = os.environ.get("mongo_pw")
 mongo_user = os.environ.get("mongo_user")
+mongo_host = os.environ.get("mongo_host")  # e.g. ratespotter-cluster.abc123.mongodb.net
 
-mongo_uri = f"mongodb+srv://{mongo_user}:{mongo_pw}@ratespotter-cluster.k6gug4f.mongodb.net/?retryWrites=true&w=majority&appName=ratespotter-cluster"
+mongo_uri = f"mongodb+srv://{quote_plus(mongo_user or '')}:{quote_plus(mongo_pw or '')}@{mongo_host}/?retryWrites=true&w=majority"
 mongo_client = MongoClient(mongo_uri, server_api=ServerApi('1', deprecation_errors=True), tlsCAFile=certifi.where(), tls=True)
 
 
