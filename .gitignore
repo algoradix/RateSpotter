@@ -6,3 +6,4 @@ google_creds.json
 .env
 cloud_run.txt
 project_notes.txt
+.pytest_cache/

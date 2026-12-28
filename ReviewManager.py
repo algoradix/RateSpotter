@@ -13,9 +13,7 @@ class ReviewManager:
         self.dashboard_name = platform_name.capitalize()
         self.review_collection = review_collection
         self.review_count = self.count_reviews()
-        self.api_most_recent_date = self.get_api_most_recent_date() 
-        self.collection_most_recent_date = self.get_collection_most_recent_date()
-        
+
         self.update_reviews()
         print('object created ' + platform_name)
 
@@ -54,16 +52,6 @@ class ReviewManager:
             logging.error(f"An error occurred while fetching collection reviews: {e}")
             return None
         
-    def get_api_most_recent_date(self):
-        try:
-            api_reviews = self.get_api_reviews()
-            if api_reviews:
-                return api_reviews[0]['post_date']
-            return None
-        except Exception as e:
-            logging.error(f"An error occurred while fetching API most recent date: {e}")
-            return None
-
     def count_reviews(self):
         try:
             return self.review_collection.count_documents({'platform_name': self.platform_name})
@@ -71,12 +59,10 @@ class ReviewManager:
             logging.error(f"An error occurred while counting reviews: {e}")
             return 0
     
-    def write_api_reviews(self):
+    def write_api_reviews(self, reviews):
         try:
-            reviews = self.get_api_reviews()
-
-            for i in range(reviews_to_store):
-                self.review_collection.insert_one(reviews[i])
+            for review in reviews[:reviews_to_store]:
+                self.review_collection.insert_one(review)
             
             self.review_count = self.count_reviews()
 
@@ -85,28 +71,35 @@ class ReviewManager:
 
 
     def update_reviews(self):
+        """Refresh: fetch this Platform's newest Reviews once and store them.
+
+        A failed or empty fetch keeps the stored Reviews instead of wiping them.
+        """
         try: 
+            api_reviews = self.get_api_reviews()
+            if not api_reviews:
+                logging.error(f"No Reviews fetched from {self.platform_name}; keeping stored Reviews.")
+                return
+
             if self.review_count == 0:
-                self.write_api_reviews()
-            elif self.api_most_recent_date != self.collection_most_recent_date:
+                self.write_api_reviews(api_reviews)
+            elif api_reviews[0]['post_date'] != self.get_collection_most_recent_date():
                 self.delete_reviews()
-                self.write_api_reviews()
+                self.write_api_reviews(api_reviews)
             
         except Exception as e:
             logging.error(f"An error occurred while updating reviews: {e}")
     
     def delete_reviews(self):
         try:
-            self.review_collection.delete_many({'platform_name' : f'{self.platform_name}' }, comment="Deleting reviews")
+            self.review_collection.delete_many({'platform_name' : f'{self.platform_name}' })
             self.review_count = self.count_reviews()
 
         except Exception as e:
             logging.error(f"An error occurred while deleting reviews: {e}")
 
-    def update_and_get_reviews(self):
+    def get_reviews(self):
         try:
-            self.update_reviews()
-
             reviews = self.review_collection.find({'platform_name' : f'{self.platform_name}' }, 
                                                   max_time_ms=10000, 
                                                   limit=reviews_to_store, 
@@ -115,7 +108,7 @@ class ReviewManager:
             return reviews
         
         except Exception as e:
-            logging.error(f"An error occurred while updating and retrieving reviews: {e}")
+            logging.error(f"An error occurred while retrieving reviews: {e}")
             return []
 
 

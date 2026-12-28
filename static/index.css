@@ -31,6 +31,7 @@
   flex: 1;
   padding: 10px 10px 10px 30px; /* Add padding to the left to create space between columns */
   display: flex;
+  flex-direction: column;
   justify-content: center;
   align-items: center;
   text-align: center; /* Center text */
