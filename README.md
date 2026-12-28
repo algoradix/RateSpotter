@@ -4,8 +4,7 @@ RateSpotter is a full-stack web app that gives a restaurant's Owner a snapshot o
 
 It uses Flask as the web framework, MongoDB Atlas and Flask-Login for the database and authentication, and Docker for containerization, deployed on Fly.io.
 
-**Live:** https://ratespotter.click — click **Try the demo** to sign in without registering (live Reviews for Boucherie Union Square).
-Fallback: https://ratespotter.fly.dev
+**Live:** https://ratespotter.fly.dev — click **Try the demo** to sign in without registering (live Reviews for Boucherie Union Square).
 
 Built in 2024 and revived in December 2026 with minimal changes. See [docs/known-issues.md](docs/known-issues.md) for what's deliberately left as is, and [GLOSSARY.md](GLOSSARY.md) for the domain terms.
 
@@ -62,7 +61,7 @@ pytest
 scripts/deploy_wizard.sh
 ```
 
-The wizard walks through every manual step: MongoDB Atlas (free M0), the SerpApi and Tripadvisor keys, Fly.io secrets and deploy, seeding the demo, the Porkbun domain and DNS, and removing the old Cloud Run service. It runs one always-on `shared-cpu-1x` 256 MB machine in `iad` (about $2/month).
+The wizard walks through every manual step: MongoDB Atlas (free M0), the SerpApi and Tripadvisor keys, Fly.io secrets and deploy, seeding the demo, and removing the old Cloud Run service. It runs one always-on `shared-cpu-1x` 256 MB machine in `iad` (about $2/month).
 
 To redeploy after code changes: `fly deploy`.
 

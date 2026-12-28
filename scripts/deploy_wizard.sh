@@ -201,11 +201,10 @@ finish() {
 
 run_wizard() {
 
-TOTAL_STAGES=14
-DOMAIN="ratespotter.click"
+TOTAL_STAGES=11
 cd "$(dirname "$0")/.."   # repo root, so .env and fly.toml are found
 
-banner "Deploy RateSpotter to Fly.io at $DOMAIN"
+banner "Deploy RateSpotter to Fly.io"
 
 stage "Fly.io: install the CLI and sign in"
 if ! command -v fly >/dev/null 2>&1; then
@@ -307,37 +306,6 @@ note "  fly ssh console -a $FLY_APP -C \"sh -c 'cd /app && python -m scripts.see
 note "If the site errors, read the logs: fly logs -a $FLY_APP"
 pause "Press Enter once the demo works."
 
-stage "Porkbun: buy $DOMAIN"
-open_url "https://porkbun.com/checkout/search?q=$DOMAIN"
-step "Buy $DOMAIN (leave Porkbun's parking or URL forwarding off if offered)."
-pause "Press Enter once you own the domain."
-
-stage "Connect $DOMAIN to Fly"
-fly certs add "$DOMAIN" -a "$FLY_APP" || true
-fly certs add "www.$DOMAIN" -a "$FLY_APP" || true
-v4=$(fly ips list -a "$FLY_APP" | awk '$1 ~ /v4/ {print $2; exit}')
-v6=$(fly ips list -a "$FLY_APP" | awk '$1 ~ /v6/ {print $2; exit}')
-open_url "https://porkbun.com/account/domainsSpeedy"
-step "Next to $DOMAIN, open DNS. Delete Porkbun's default ALIAS/CNAME parking records."
-step "Add these records:"
-note "    A      (host blank)   ${v4:-<shared v4 from 'fly ips list'>}"
-note "    AAAA   (host blank)   ${v6:-<v6 from 'fly ips list'>}"
-note "    CNAME  www            $FLY_APP.fly.dev"
-note "If Fly printed different instructions above, follow Fly's."
-pause "Press Enter once the records are saved."
-
-stage "Wait for HTTPS on $DOMAIN"
-say "DNS and certificates take from a few minutes to an hour."
-until fly certs show "$DOMAIN" -a "$FLY_APP" 2>/dev/null | grep -qiE 'status.*(issued|ready)'; do
-  note "Not issued yet, checking again in 60s (Ctrl-C to stop; re-run later)…"
-  sleep 60
-done
-printf '  %s✓%s certificate issued for %s\n' "$GREEN" "$RESET" "$DOMAIN"
-fly certs show "www.$DOMAIN" -a "$FLY_APP" | grep -i status || true
-open_url "https://$DOMAIN/"
-step "Check that https://www.$DOMAIN redirects to https://$DOMAIN."
-pause "Press Enter once both work."
-
 stage "Remove the old Cloud Run deployment"
 say "The old service ratespotter5 (us-central1) returns HTTP 500. Deleting it means Google Cloud can't bill you."
 if ! command -v gcloud >/dev/null 2>&1; then
@@ -355,7 +323,7 @@ fi
 pause
 
 finish
-say "Live at https://$DOMAIN (fallback https://$FLY_APP.fly.dev)."
+say "Live at https://$FLY_APP.fly.dev"
 }
 
 run_wizard "$@"; exit

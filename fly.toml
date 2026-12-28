@@ -6,7 +6,6 @@ primary_region = "iad"
 [env]
   PORT = "8080"
   DEMO_USERNAME = "demo"
-  CANONICAL_HOST = "ratespotter.click"
 
 [http_service]
   internal_port = 8080
