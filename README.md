@@ -11,9 +11,9 @@
 
 ---
 
-Get your restaurant review from TripAdvisor, Yelp, and Google all in one dashboard. Keep up with your guest feedback, without having to visit multiple sites and having to click many times. 
+Get your restaurant reviews from TripAdvisor, Yelp, and Google all in one dashboard. Keep up with your guest feedback, without having to visit multiple sites and having to click many times. 
 
-> **Try it in a few seconds:** open **[ratespotter.fly.dev](https://ratespotter.fly.dev)** and press **Try the demo**. No sign-up needed. It opens a dashboard for a real NYC restaunt with real up-to-date reviews. 
+> **Try it in a few seconds:** open **[ratespotter.fly.dev](https://ratespotter.fly.dev)** and press **Try the demo**. No sign-up needed. It opens a dashboard for a real NYC restaurant with real up-to-date reviews. 
 
 <p align="center">
   <img src="docs/images/landing.png" alt="RateSpotter landing page with a Try the demo button" width="49%">
@@ -22,7 +22,7 @@ Get your restaurant review from TripAdvisor, Yelp, and Google all in one dashboa
 
 ## Features
 
-- **Review Puller in one dashboard:** get the latest 3 reviews from TripAdvsior, Yelp, and Google. You see their rating, comments, and author. 
+- **Review Puller in one dashboard:** get the latest 3 reviews from TripAdvisor, Yelp, and Google. You see their rating, comments, and author. 
 - **Find your restaurant by name and ZIP:** registration searches Google Maps, then links the restaurant's page on each Platform automatically.
 - **Secure accounts:** Flask-Login sessions, with passwords stored as salted Werkzeug hashes.
 - **Resilient refresh:** if a Platform is down or out of quota, its stored Reviews stay on screen instead of disappearing.
