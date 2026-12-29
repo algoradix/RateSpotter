@@ -1,44 +1,38 @@
 <div align="center">
 
-# ⭐ RateSpotter
+# RateSpotter
 
-**Every review of your restaurant, from Google, Yelp and Tripadvisor, on one dashboard.**
+**Reviews of your restaurant in one dashboard (TripAdvisor, Yelp, Google)**
 
 [![Live demo](https://img.shields.io/badge/Live_demo-ratespotter.fly.dev-B85C38?style=for-the-badge)](https://ratespotter.fly.dev)
 
-![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
-![Flask](https://img.shields.io/badge/Flask-000000?logo=flask&logoColor=white)
-![MongoDB](https://img.shields.io/badge/MongoDB_Atlas-47A248?logo=mongodb&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
-![Fly.io](https://img.shields.io/badge/Fly.io-8B5CF6?logo=flydotio&logoColor=white)
-![pytest](https://img.shields.io/badge/tested_with-pytest-0A9EDC?logo=pytest&logoColor=white)
 
 </div>
 
 ---
 
-Restaurant owners check three review sites to find out what customers think. RateSpotter puts the latest Reviews from each one on a single page, refreshed live every time the Owner signs in.
+Get your restaurant review from TripAdvisor, Yelp, and Google all in one dashboard. Keep up with your guest feedback, without having to visit multiple sites and having to click many times. 
 
-> **Try it in one click:** open **[ratespotter.fly.dev](https://ratespotter.fly.dev)** and press **Try the demo**. No sign-up needed. It opens a live dashboard for Boucherie Union Square, a real restaurant in New York.
+> **Try it in a few seconds:** open **[ratespotter.fly.dev](https://ratespotter.fly.dev)** and press **Try the demo**. No sign-up needed. It opens a dashboard for a real NYC restaunt with real up-to-date reviews. 
 
 <p align="center">
   <img src="docs/images/landing.png" alt="RateSpotter landing page with a Try the demo button" width="49%">
   <img src="docs/images/dashboard.png" alt="Dashboard showing live Tripadvisor Reviews for Boucherie Union Square" width="49%">
 </p>
 
-## ✨ Features
+## Features
 
-- **One dashboard, three Platforms:** the latest Google, Yelp and Tripadvisor Reviews side by side, with rating, author and date.
+- **Review Puller in one dashboard:** get the latest 3 reviews from TripAdvsior, Yelp, and Google. You see their rating, comments, and author. 
 - **Find your restaurant by name and ZIP:** registration searches Google Maps, then links the restaurant's page on each Platform automatically.
 - **Secure accounts:** Flask-Login sessions, with passwords stored as salted Werkzeug hashes.
 - **Resilient refresh:** if a Platform is down or out of quota, its stored Reviews stay on screen instead of disappearing.
 - **One-click demo:** a shared demo account lets visitors try the app without registering.
 
-## 🏗️ How it works
+## How it works
 
 ```mermaid
 flowchart LR
-    Owner([👤 Owner]) -->|HTTPS| App
+    Owner([👤 Restaurant Owner]) -->|HTTPS| App
 
     subgraph Fly["Fly.io · Docker"]
         App["Flask + Gunicorn<br/>routes · Flask-Login"]
@@ -74,7 +68,7 @@ sequenceDiagram
 
 The Reviews stay cached in memory for the rest of the session, so reloading the dashboard makes no further API calls.
 
-## 🧰 Tech stack
+## Tech stack
 
 | Layer | Tools |
 |---|---|
@@ -85,23 +79,6 @@ The Reviews stay cached in memory for the rest of the session, so reloading the 
 | Infrastructure | Docker, Fly.io, an interactive Bash deploy wizard |
 | Testing | pytest, mongomock, mocked Platform APIs (no keys or quota needed) |
 
-## 📁 Project structure
-
-```text
-RateSpotter/
-├── main.py, config.py      # app entry point and Flask config
-├── routes.py               # pages: register, login, demo, dashboard
-├── auth.py                 # MongoDB connection, Flask-Login User
-├── ReviewManager.py        # Refresh logic for one Platform
-├── scripts/
-│   ├── reviews/            # Google, Yelp, Tripadvisor fetchers (SerpApi)
-│   ├── utilities/search.py # restaurant search at registration
-│   ├── seed_demo.py        # creates the demo account
-│   └── deploy_wizard.sh    # guided Atlas + SerpApi + Fly.io setup
-├── templates/, static/     # Jinja2 pages and CSS
-├── tests/                  # pytest suite with an in-memory MongoDB
-└── docs/known-issues.md    # known limitations and possible fixes
-```
 
 ## 🚀 Run it locally
 
@@ -141,7 +118,7 @@ RateSpotter/
    python -m scripts.seed_demo
    ```
 
-## 🧪 Tests
+## Tests
 
 The tests use an in-memory database and mocked Platforms, so they need no keys and spend no API quota:
 
@@ -149,7 +126,7 @@ The tests use an in-memory database and mocked Platforms, so they need no keys a
 pytest
 ```
 
-## ☁️ Deploy
+## Deploy
 
 ```sh
 scripts/deploy_wizard.sh
@@ -164,6 +141,3 @@ The wizard walks through every manual step: MongoDB Atlas (free M0), the SerpApi
 
 Known limitations, each with a possible fix, are listed in [docs/known-issues.md](docs/known-issues.md). Domain terms are defined in [GLOSSARY.md](GLOSSARY.md).
 
-## 🎬 Original 2024 demo
-
-![RateSpotter demo](demo.gif)
