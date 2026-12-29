@@ -254,20 +254,11 @@ write_env mongo_host "${mongo_host%/}"
 write_env auth_db "${auth_db:-$(_existing auth_db || echo auth_db)}"
 write_env user_credentials "${user_credentials:-$(_existing user_credentials || echo user_credentials)}"
 
-stage "SerpApi key (Google, Yelp and Tripadvisor Reviews)"
+stage "SerpApi key (restaurant search and all Reviews)"
 open_url "https://serpapi.com/manage-api-key"
 step "Sign in or register (free plan), then copy your Private API Key."
 ask_secret serp_api_k "Paste the SerpApi key:"
 write_env serp_api_k "$serp_api_k"
-
-stage "Tripadvisor Content API key (registration search; retired 2026-08-31, see docs/known-issues.md)"
-open_url "https://www.tripadvisor.com/developers"
-step "Sign in and subscribe to the Content API (it asks for billing details; usage stays in the free allowance)."
-step "Tripadvisor requires a key restriction. Fly has no fixed outgoing IP, so add the IP restriction 0.0.0.0/0."
-note "Same trade-off as Atlas; it's listed in docs/known-issues.md."
-step "Copy the API key."
-ask_secret tripadv_api_k "Paste the Tripadvisor key:"
-write_env tripadv_api_k "$tripadv_api_k"
 
 stage "Fly.io: create the app and set secrets"
 existing_key=$(_existing FLASK_SECRET_KEY || true)
@@ -286,9 +277,9 @@ fi
 fly secrets set --stage -a "$FLY_APP" \
   "mongo_user=$mongo_user" "mongo_pw=$(_existing mongo_pw)" "mongo_host=$(_existing mongo_host)" \
   "auth_db=$(_existing auth_db)" "user_credentials=$(_existing user_credentials)" \
-  "serp_api_k=$serp_api_k" "tripadv_api_k=$tripadv_api_k" \
+  "serp_api_k=$serp_api_k" \
   "FLASK_SECRET_KEY=$(_existing FLASK_SECRET_KEY)" >/dev/null
-printf '  %s✓ staged%s 8 Fly secrets on %s\n' "$GREEN" "$RESET" "$FLY_APP"
+printf '  %s✓ staged%s 7 Fly secrets on %s\n' "$GREEN" "$RESET" "$FLY_APP"
 
 stage "Fly.io: deploy"
 say "Building on Fly's servers and starting one always-on machine (~\$2.19/month)."
@@ -297,7 +288,7 @@ fly ips list -a "$FLY_APP"
 note "Expect a shared v4 and a v6 address. Don't buy a dedicated IPv4."
 
 stage "Seed the demo and check it"
-say "Creating the Demo Owner for Boucherie Union Square (about 3 API calls)…"
+say "Creating the Demo Owner for Boucherie Union Square (3 SerpApi searches)…"
 fly ssh console -a "$FLY_APP" -C "sh -c 'cd /app && python -m scripts.seed_demo'"
 open_url "https://$FLY_APP.fly.dev/"
 step "Click 'Try the demo'. You should see Reviews from Google, Yelp and Tripadvisor."

@@ -1,43 +1,43 @@
-import requests
+import serpapi
 from dotenv import load_dotenv
 import os
 import uuid
 import logging
 
 
+# Tripadvisor retired its Content API on 2026-08-31, so search Google Maps through SerpApi instead.
 load_dotenv()
-TRIPADVISOR_API_KEY = os.environ.get("tripadv_api_k")
+SERP_API_KEY = os.environ.get("serp_api_k")
 
 def search_restaurants(restaurant_name, restaurant_zip):
-    if not TRIPADVISOR_API_KEY:
-        logging.error("Tripadvisor API key is not set.")
+    if not SERP_API_KEY:
+        logging.error("SerpApi key is not set.")
         return []
-    
+
     try:
-        url = f"https://api.content.tripadvisor.com/api/v1/location/search?key={TRIPADVISOR_API_KEY}&searchQuery={restaurant_name}&address={restaurant_zip}&language=en"
-        headers = {"accept": "application/json"}
+        client = serpapi.Client(api_key=SERP_API_KEY)
+        results = client.search({
+            "engine": "google_maps",
+            "type": "search",
+            "google_domain": "google.com",
+            "q": f"{restaurant_name} {restaurant_zip}",
+            "hl": "en",
+            "gl": "us"
+        })
 
-        response = requests.get(url, headers=headers)
-        response.raise_for_status()  
+        # A single unambiguous match comes back as place_results; otherwise a list in local_results.
+        places = results.get('local_results') or ([results['place_results']] if results.get('place_results') else [])
 
-        api_results = response.json()
-        matching_restaurants = []
-
-        for entry in api_results.get('data', []):
-            formatted_entry = {
+        return [
+            {
                 'id': str(uuid.uuid4()),
-                'name': entry.get('name', 'Unknown'),
-                'address': entry.get('address_obj', {}).get('address_string', 'Unknown')
+                'name': place.get('title', 'Unknown'),
+                'address': place.get('address', 'Unknown')
             }
-            matching_restaurants.append(formatted_entry)
+            for place in places
+        ]
 
-        return matching_restaurants
-    
-    except requests.exceptions.RequestException as req_err:
-        logging.error(f"Request error while searching for restaurants: {req_err}")
     except Exception as e:
         logging.error(f"An unexpected error occurred while searching for restaurants: {e}")
 
     return []
-
-

@@ -26,7 +26,6 @@ Built in 2024 and revived in December 2026 with minimal changes. See [docs/known
    FLASK_SECRET_KEY=
 
    # APIs
-   tripadv_api_k=
    serp_api_k=
 
    # Database (MongoDB Atlas)

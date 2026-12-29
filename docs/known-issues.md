@@ -46,13 +46,6 @@ Each entry gives the problem, its effect, and a possible fix.
 - **Effect:** Misleading UI.
 - **Possible fix:** Wire the button to a Refresh and store the real time, or remove both.
 
-## Registration
-
-### Restaurant search uses the retired Tripadvisor API
-- **Problem:** Tripadvisor retired its Content API on 2026-08-31. The "find your restaurant" step of registration (`scripts/utilities/search.py`) still calls it, and every call now fails with HTTP 403.
-- **Effect:** New Owners can't register: every search says "No matching restaurants found." The demo is unaffected. The deploy wizard still asks for the dead `tripadv_api_k`.
-- **Possible fix:** Search through SerpApi instead (its Tripadvisor search gives only a city, not a street address, so Google Maps search may fit better), then drop `tripadv_api_k`.
-
 ## API quotas and cost
 
 ### SerpApi free tier is small
@@ -60,9 +53,9 @@ Each entry gives the problem, its effect, and a possible fix.
 - **Effect:** Each first dashboard load after a sign-in or restart costs 3 SerpApi searches. When the quota runs out, every Platform shows their last stored Reviews (they are no longer wiped, see below) until the quota resets.
 - **Possible fix:** A scheduled Refresh at a fixed rate, or a paid plan.
 
-### Registration costs about 6 API calls
-- **Problem:** Registering looks up three Listings (3 SerpApi searches), and the first dashboard load fetches from all three Platforms.
-- **Effect:** Open registration on a public site can drain the free quotas.
+### Registration costs about 7 SerpApi searches
+- **Problem:** Registering costs a restaurant search plus three Listing lookups (4 SerpApi searches), and the first dashboard load fetches from all three Platforms.
+- **Effect:** Open registration on a public site can drain the free quota (250 searches a month).
 - **Possible fix:** Rate-limit registration (`Flask-Limiter` is already in `requirements.txt` but unused), or require an invite.
 
 ### One visitor's demo logout clears the cache for everyone
@@ -132,5 +125,5 @@ Each entry gives the problem, its effect, and a possible fix.
 - **A failed fetch no longer wipes Reviews:** an empty fetch (quota used up, network error) used to delete the stored Reviews and write nothing. Now the stored Reviews are kept.
 - **Secrets kept out of the image:** `.env` was copied into the Docker image. It's now in `.dockerignore`.
 - **Configurable database host:** the Atlas host was hardcoded. It's now the `mongo_host` env var, and the credentials are URL-escaped.
-- **Tripadvisor Reviews through SerpApi:** Tripadvisor retired its Content API on 2026-08-31, so Tripadvisor Reviews and Listing lookups now use SerpApi's Tripadvisor engines. The fetcher always returns a list.
+- **Tripadvisor Reviews through SerpApi:** Tripadvisor retired its Content API on 2026-08-31, so Tripadvisor Reviews and Listing lookups now use SerpApi's Tripadvisor engines, and the restaurant search at registration uses SerpApi's Google Maps engine. The Tripadvisor key (`tripadv_api_k`) is no longer needed. The fetcher always returns a list.
 - **Previously broken:** the old Cloud Run deployment returned HTTP 500. The app now deploys to Fly.io (see the README).
