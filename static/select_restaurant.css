@@ -32,11 +32,33 @@ input[type="radio"] {
 }
 
 label {
-  white-space: nowrap; /* Prevent label text from wrapping */
+  text-align: left;
 }
 
 button {
   margin-top: 20px;
   padding: 10px 20px;
   font-size: 16px;
+}
+
+@media (max-width: 600px) {
+  .container {
+    padding: 10px 0;
+  }
+
+  .container h1 {
+    font-size: 26px;
+  }
+
+  li {
+    align-items: flex-start;
+  }
+
+  input[type="radio"] {
+    margin-top: 6px;
+  }
+
+  button {
+    width: 100%;
+  }
 }
