@@ -45,3 +45,34 @@
   font-size: 26px;
   line-height: 1.5;
 }
+
+/* Stack the image above the text on narrow screens */
+@media (max-width: 768px) {
+  .container {
+    flex-direction: column;
+    margin: 0 auto;
+  }
+
+  .image-column img {
+    max-width: 320px;
+    width: 100%;
+  }
+
+  .text-column {
+    padding: 0 10px;
+  }
+
+  .homepage-billboard {
+    padding: 0;
+  }
+
+  .homepage-billboard p {
+    font-size: 20px;
+    margin: 10px 0;
+  }
+
+  .homepage-billboard p:first-child {
+    font-size: 24px;
+    font-weight: 600;
+  }
+}

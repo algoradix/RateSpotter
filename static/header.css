@@ -98,3 +98,32 @@ header .title {
   font-weight: 600;
   color: #444;
 }
+
+/* Phones and small tablets */
+@media (max-width: 600px) {
+  header {
+    padding: 14px 16px;
+    gap: 12px;
+  }
+
+  header h1,
+  header .title {
+    font-size: 24px;
+  }
+
+  nav li {
+    margin-left: 14px;
+  }
+
+  nav a {
+    font-size: 17px;
+  }
+
+  section {
+    padding: 0 16px;
+  }
+
+  .demo-form .demo-button {
+    width: 100%;
+  }
+}

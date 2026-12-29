@@ -107,3 +107,18 @@ button[type="submit"]:hover {
   text-decoration: none;
   color: #877c7c;
 }
+
+form {
+  box-sizing: border-box;
+}
+
+@media (max-width: 600px) {
+  .alert {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .form-group input {
+    font-size: 16px; /* 16px stops iOS Safari zooming in on focus */
+  }
+}
